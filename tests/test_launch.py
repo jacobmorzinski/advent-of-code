@@ -56,6 +56,24 @@ def test_run_version_path_with_spaces(need_task, day1, tmp_path):
     assert go(day, "python").exit_code == 0
 
 
+def test_crash_outside_a_part_is_error(need_task, tmp_path):
+    # a syntax error kills Python before the harness runs (raw exit 1, no result lines)
+    day = tmp_path / "day_01"
+    (day / "python-syntax").mkdir(parents=True)
+    (day / "input.txt").write_text("1\n")
+    (day / "python-syntax" / "solution.py").write_text("def (:\n")
+    o = go(day, "python-syntax")
+    assert o.exit_code == 2
+    assert o.parts == []
+
+
+def test_profile_wrong_answer_exits_1(need_task, day1):
+    # cProfile swallows SystemExit, so the exit code must come from the result lines
+    o = go(day1, "python-wrong", task_name="profile")
+    assert o.exit_code == 1
+    assert o.parts[0].status == "wrong"
+
+
 def test_taskfile_for_unsupported(tmp_path):
     (tmp_path / "perl").mkdir()
     with pytest.raises(UnsupportedLanguage, match="no language support for 'perl'"):

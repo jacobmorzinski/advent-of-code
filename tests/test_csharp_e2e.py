@@ -81,6 +81,38 @@ def test_csharp_not_written(tmp_path):
     assert statuses(o) == ["missing", "missing"]
 
 
+def test_csharp_declared_answer_with_null_is_wrong(day3, capsys):
+    o = go(day3, "csharp-null")
+    assert o.exit_code == 1
+    assert o.parts[0].status == "wrong"
+    assert "got nothing, expected 42" in capsys.readouterr().err
+
+
+def test_csharp_constructor_crash(day3, capsys):
+    o = go(day3, "csharp-ctor")
+    assert o.exit_code == 2
+    assert "FormatException" in capsys.readouterr().err
+
+
+def test_csharp_utf16_input(tmp_path):
+    day = tmp_path / "day_09"
+    (day / "csharp").mkdir(parents=True)
+    (day / "input.txt").write_bytes("a\r\nb\r\nc\r\n".encode("utf-16"))
+    source = (day3_dir() / "csharp" / "solution.cs").read_text()
+    (day / "csharp" / "solution.cs").write_text(
+        source.replace("../../../../../../languages/csharp/AoC.Harness/AoC.Harness.csproj", HARNESS.as_posix())
+    )
+    o = go(day, "csharp")
+    assert o.exit_code == 0
+    assert statuses(o) == ["ok", "ok"]
+
+
+def day3_dir():
+    from conftest import FIXTURES
+
+    return FIXTURES / "2099" / "day_03"
+
+
 def test_csharp_profile(day3):
     if shutil.which("dotnet-trace") is None:
         pytest.skip("dotnet-trace is not installed")

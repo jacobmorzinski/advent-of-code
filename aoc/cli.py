@@ -89,10 +89,13 @@ def cmd_validate(args) -> int:
         if not (folder / "input.txt").is_file():
             outcomes.append(RunOutcome(label, 0, 0.0, note="no input"))
             continue
+        if not list_versions(folder):
+            outcomes.append(RunOutcome(label, 0, 0.0, note="no versions"))
+            continue
         try:
             (v,) = select_versions(folder, preference=language_order())
-        except LookupError:
-            outcomes.append(RunOutcome(label, 0, 0.0, note="no versions"))
+        except LookupError as e:  # e.g. a mistyped DEFAULT: that's a failure, not a skip
+            outcomes.append(RunOutcome(label, 2, 0.0, note=str(e)))
             continue
         print(f"\n##### {folder.name} {v.name}", flush=True)
         outcome = _run_one(v, folder / "input.txt", flags, "run")

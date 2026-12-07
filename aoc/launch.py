@@ -45,6 +45,19 @@ def taskfile_for(version: Version, languages: Path) -> Path:
     raise UnsupportedLanguage(f"no language support for '{lang}' (expected languages/{lang}/Taskfile.yml)")
 
 
+def contract_code(returncode: int, parts: list[PartResult]) -> int:
+    """Map a raw process exit code onto the 0/1/2 contract.
+
+    Crashes outside a part (syntax errors, constructors, stack overflows, a
+    missing tool) exit with arbitrary codes and no `wrong` line: those are 2.
+    A `wrong` line means 1 even if the process exited 0 (cProfile swallows exit codes).
+    """
+    wrong = any(p.status == "wrong" for p in parts)
+    if returncode in (0, 1) and wrong:
+        return 1
+    return 0 if returncode == 0 else 2
+
+
 def _clean(stderr: str) -> str:
     return "".join(line for line in stderr.splitlines(keepends=True) if not line.startswith(TASK_NOISE))
 
@@ -93,4 +106,4 @@ def run_version(
     if rest:
         sys.stderr.write(rest)
         sys.stderr.flush()
-    return RunOutcome(version, proc.returncode, process_ms, parts)
+    return RunOutcome(version, contract_code(proc.returncode, parts), process_ms, parts)

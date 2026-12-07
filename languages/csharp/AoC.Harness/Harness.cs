@@ -15,6 +15,7 @@ namespace AoC;
 public static class Harness
 {
     private static readonly object Skipped = new();
+    private static readonly object NotWritten = new();
 
     public static int Run<T>(string[] args, [CallerFilePath] string callerFile = "") where T : Solution, new()
     {
@@ -47,13 +48,13 @@ public static class Harness
             return 2;
         }
 
-        var solution = new T();
-        solution.Init(text, test, debug, slow);
         var allowSlow = slow || test;
         var check = !test;
 
         try
         {
+            var solution = new T();
+            solution.Init(text, test, debug, slow);
             var solve = typeof(T).GetMethod(nameof(Solution.Solve))!;
             if (solve.DeclaringType != typeof(Solution))
             {
@@ -102,7 +103,7 @@ public static class Harness
         }
         catch (NotImplementedException)
         {
-            return (null, null, watch.Elapsed.TotalMilliseconds);
+            return (NotWritten, NotWritten, watch.Elapsed.TotalMilliseconds);
         }
     }
 
@@ -117,14 +118,22 @@ public static class Harness
             Err($"##aoc part={part} status=skipped");
             return 0;
         }
-        if (value is null)
+        var msText = ms.ToString("0.0", CultureInfo.InvariantCulture);
+        if (value is null && check && expected is not null)
+        {
+            // an answer is declared, so returning nothing is a regression, not an unwritten part
+            Console.WriteLine("=== null\n");
+            Err($"Part {part}: wrong answer: got nothing, expected {Str(expected)}");
+            Err($"##aoc part={part} status=wrong ms={msText}");
+            return 1;
+        }
+        if (value is null || ReferenceEquals(value, NotWritten))
         {
             Console.WriteLine("(not written yet)\n");
             Err($"##aoc part={part} status=missing");
             return 0;
         }
         Console.WriteLine($"=== {Str(value)}\n");
-        var msText = ms.ToString("0.0", CultureInfo.InvariantCulture);
         if (check && expected is not null && Str(value) != Str(expected))
         {
             Err($"Part {part}: wrong answer: got {Str(value)}, expected {Str(expected)}");

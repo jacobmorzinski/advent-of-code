@@ -160,6 +160,52 @@ def test_crlf_input(tmp_path, capsys):
     assert seen["lines"] == ["a", "b"]
 
 
+class LinesSeen(Solution):
+    seen: list = []
+
+    def part_1(self):
+        LinesSeen.seen = self.lines
+        return 1
+
+
+def test_utf8_bom_input(tmp_path, capsys):
+    (tmp_path / "input.txt").write_bytes(b"\xef\xbb\xbf1\r\n2\r\n")
+    assert go(tmp_path, LinesSeen) == 0
+    assert LinesSeen.seen == ["1", "2"]
+
+
+def test_utf16_input(tmp_path, capsys):
+    (tmp_path / "input.txt").write_bytes("1\r\n2\r\n".encode("utf-16"))  # BOM + UTF-16LE, as PowerShell 5.1 writes
+    assert go(tmp_path, LinesSeen) == 0
+    assert LinesSeen.seen == ["1", "2"]
+
+
+def test_undecodable_input(tmp_path, capsys):
+    (tmp_path / "input.txt").write_bytes(b"\xff\x00\xc3\x28")
+    assert go(tmp_path, LinesSeen) == 2
+    assert "cannot decode input file" in capsys.readouterr().err
+
+
+class ForgotReturn(Solution):
+    @answer(42)
+    def part_1(self):
+        len(self.lines)
+
+
+def test_declared_answer_with_no_value_is_wrong(tmp_path, capsys):
+    setup_inputs(tmp_path)
+    assert go(tmp_path, ForgotReturn) == 1
+    err = capsys.readouterr().err
+    assert "##aoc part=1 status=wrong" in err
+    assert "got nothing, expected 42" in err
+
+
+def test_declared_answer_with_no_value_in_test_mode_is_missing(tmp_path, capsys):
+    setup_inputs(tmp_path)
+    assert go(tmp_path, ForgotReturn, "--test") == 0
+    assert "##aoc part=1 status=missing" in capsys.readouterr().err
+
+
 def test_solve_combined(tmp_path, capsys):
     setup_inputs(tmp_path)
     assert go(tmp_path, Combined) == 0

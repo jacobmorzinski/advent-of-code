@@ -48,6 +48,17 @@ def test_missing_day(capsys):
     assert "day_09" in capsys.readouterr().err
 
 
+def test_validate_reports_bad_default(need_task, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("AOC_SOLUTIONS_DIR", str(tmp_path))
+    day = tmp_path / "2097" / "day_01"
+    (day / "python").mkdir(parents=True)
+    (day / "python-alt").mkdir()
+    (day / "input.txt").write_text("1\n")
+    (day / "Taskfile.yml").write_text("version: '3'\nvars:\n  DEFAULT: pyhton\n")
+    assert main(["validate", "2097"]) == 2
+    assert "DEFAULT 'pyhton'" in capsys.readouterr().out
+
+
 def test_validate(need_task, capsys):
     # each day's default version is the plain `python` one, which is correct
     assert main(["validate", "2099"]) == 0

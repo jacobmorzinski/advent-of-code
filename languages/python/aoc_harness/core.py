@@ -16,6 +16,7 @@ from pathlib import Path
 from time import perf_counter
 
 _SKIPPED = object()
+_NOT_WRITTEN = object()
 
 
 class Solution:
@@ -79,7 +80,15 @@ def _read_input(path: Path) -> str | None:
     if not path.is_file():
         _err(f"input file not found: {path}")
         return None
-    text = path.read_text(encoding="utf-8").replace("\r\n", "\n").rstrip("\n")
+    data = path.read_bytes()
+    # Windows editors and PowerShell write UTF-8 with a BOM, or UTF-16
+    encoding = "utf-16" if data.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
+    try:
+        text = data.decode(encoding)
+    except UnicodeDecodeError:
+        _err(f"cannot decode input file (expected UTF-8 or UTF-16): {path}")
+        return None
+    text = text.replace("\r\n", "\n").rstrip("\n")
     if not text:
         _err(f"input file is empty: {path}")
         return None
@@ -96,7 +105,7 @@ def _timed(call):
     try:
         value = call()
     except NotImplementedError:
-        value = None
+        value = _NOT_WRITTEN
     return value, (perf_counter() - start) * 1000
 
 
@@ -106,7 +115,13 @@ def _report(part: int, value, expected, ms: float, check: bool) -> int:
         print("(skipped slow part; rerun with --slow)\n")
         _err(f"##aoc part={part} status=skipped")
         return 0
-    if value is None:
+    if value is None and check and expected is not None:
+        # an answer is declared, so returning nothing is a regression, not an unwritten part
+        print("=== None\n")
+        _err(f"Part {part}: wrong answer: got nothing, expected {expected}")
+        _err(f"##aoc part={part} status=wrong ms={ms:.1f}")
+        return 1
+    if value is None or value is _NOT_WRITTEN:
         print("(not written yet)\n")
         _err(f"##aoc part={part} status=missing")
         return 0
@@ -137,7 +152,7 @@ def run(cls: type[Solution], argv: list[str] | None = None, solution_file: Path 
         if type(solution).solve is not Solution.solve:
             expected = getattr(type(solution).solve, "_aoc_answer", None) or (None, None)
             value, ms = _timed(solution.solve)
-            if value is _SKIPPED or value is None:
+            if value is _SKIPPED or value is _NOT_WRITTEN or value is None:
                 values = (value, value)
             else:
                 values = tuple(value)

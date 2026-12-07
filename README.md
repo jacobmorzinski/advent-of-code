@@ -125,8 +125,10 @@ class Day : Solution
 
 Both also support a combined `solve` / `Solve` returning both answers, with
 `@answer((p1, p2))` / `[Answer(p1, p2)]`. A part that isn't written yet
-(`NotImplementedError` / `NotImplementedException`, or `None`/`null`) shows as
-`missing` and doesn't fail the run.
+(`NotImplementedError` / `NotImplementedException`, or `None`/`null` with no
+declared answer) shows as `missing` and doesn't fail the run. Returning
+`None`/`null` from a part that *declares* an answer counts as `wrong`, so a
+forgotten `return` can't slip through `validate`.
 
 You can run a solution without the runner (e.g. from an IDE debugger):
 `uv run python solutions/2016/day_04/python/solution.py --test` or
@@ -158,9 +160,9 @@ recipe for that one version.
 
 - accept `--input PATH`, `--test`, `--debug`, `--slow`; without `--input`, use
   `../input.txt` (or `../input.test.txt` with `--test`) next to the solution;
-- read the input, turn `\r\n` into `\n`, strip trailing newlines; if the file is
-  missing or empty, print `input file not found: <path>` /
-  `input file is empty: <path>` and exit 2;
+- read the input as UTF-8 (with or without a BOM) or UTF-16 (BOM), turn `\r\n`
+  into `\n`, strip trailing newlines; if the file is missing or empty, print
+  `input file not found: <path>` / `input file is empty: <path>` and exit 2;
 - provide `debug(...)` (prints only with `--debug`) and a way to mark a part slow
   (skipped unless `--slow` or `--test`);
 - let a solution declare expected answers, compared by string form, and checked
@@ -172,7 +174,8 @@ recipe for that one version.
   that part, one decimal, present for `ok`/`wrong`); on a wrong answer, also
   `Part N: wrong answer: got X, expected Y`;
 - exit `0` (ok, skipped, missing, or test mode), `1` (a declared answer didn't
-  match) or `2` (crash, bad input).
+  match) or `2` (crash, bad input). The runner treats any other non-zero exit
+  without a `wrong` line (a crash before the harness ran, a missing tool) as `2`.
 
 **3. `template/`**: files copied into a new version folder by `task start`.
 `{year}`, `{day}` and `{day02}` are replaced.

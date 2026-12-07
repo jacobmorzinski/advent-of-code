@@ -20,6 +20,7 @@ from aoc.layout import (
     solutions_dir,
 )
 from aoc.report import format_summary
+from aoc.scaffold import start
 
 
 def _err(message: str) -> None:
@@ -100,6 +101,18 @@ def cmd_validate(args) -> int:
     return max((o.exit_code for o in outcomes), default=0)
 
 
+def cmd_start(args) -> int:
+    lang = args.lang or language_order()[0]
+    try:
+        created = start(solutions_dir(), languages_dir(), args.year, args.day, lang, args.as_name)
+    except (ValueError, FileExistsError) as e:
+        _err(str(e))
+        return 2
+    for path in created:
+        print(f"created {path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     this_year = current_puzzle_year(date.today())
     parser = argparse.ArgumentParser(prog="aoc", description="Run Advent of Code solutions in any language")
@@ -118,6 +131,13 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--time", action="store_true", help="print the timing table")
     run.add_argument("--profile", action="store_true", help="run under the language's profiler")
     run.set_defaults(func=cmd_run)
+
+    st = sub.add_parser("start", help="start a day, or add a language version to one")
+    st.add_argument("day", nargs="?", type=int, help="day 1-25 (default: the day after the latest)")
+    st.add_argument("--year", type=int, default=this_year)
+    st.add_argument("--lang", help="language (default: first in [tool.aoc].language_order)")
+    st.add_argument("--as", dest="as_name", help="version folder name, e.g. python-fast")
+    st.set_defaults(func=cmd_start)
 
     lst = sub.add_parser("list", help="list days and their versions")
     lst.add_argument("--year", type=int, default=this_year)

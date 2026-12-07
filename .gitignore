@@ -1,0 +1,16 @@
+# puzzle inputs are not to be published
+/solutions/**/input*.txt
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# dotnet
+bin/
+obj/
+*.nettrace
+
+# local tooling
+.superpowers/

@@ -1,0 +1,9 @@
+#:project ../../../../../../languages/csharp/AoC.Harness/AoC.Harness.csproj
+using AoC;
+
+return Harness.Run<Day>(args);
+
+class Day : Solution
+{
+    public override object? Part1() => this does not compile;
+}

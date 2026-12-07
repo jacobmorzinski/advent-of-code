@@ -16,9 +16,14 @@ tasks:
       - dotnet run --no-build "{{.SRC}}/solution.cs" -- --input "{{.INPUT}}" {{.ARGS}}
 
   profile:
-    desc: Run a C# solution under dotnet-trace
+    desc: Run a C# solution under dotnet-trace (writes profile.nettrace in the version folder)
     preconditions:
       - sh: command -v dotnet-trace
         msg: 'dotnet-trace is not installed (dotnet tool install --global dotnet-trace)'
+    vars:
+      # trace the built app itself; tracing `dotnet run` would profile the SDK launcher instead
+      APP:
+        sh: dotnet build "{{.SRC}}/solution.cs" -getProperty:TargetPath
     cmds:
-      - dotnet-trace collect -- dotnet run --no-build "{{.SRC}}/solution.cs" -- --input "{{.INPUT}}" {{.ARGS}}
+      - defer: echo "trace written to {{.SRC}}/profile.nettrace (open with PerfView/Visual Studio, or dotnet-trace convert --format Speedscope)" >&2
+      - dotnet-trace collect --show-child-io -o "{{.SRC}}/profile.nettrace" -- dotnet "{{trim .APP}}" --input "{{.INPUT}}" {{.ARGS}}

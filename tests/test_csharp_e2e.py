@@ -81,6 +81,20 @@ def test_csharp_not_written(tmp_path):
     assert statuses(o) == ["missing", "missing"]
 
 
+def test_csharp_profile(day3):
+    if shutil.which("dotnet-trace") is None:
+        pytest.skip("dotnet-trace is not installed")
+    trace = day3 / "csharp" / "profile.nettrace"
+    try:
+        v = Version("csharp", "csharp", day3 / "csharp")
+        o = run_version(v, day3 / "input.txt", [], languages=languages_dir(), task_name="profile")
+        assert o.exit_code == 0
+        assert [p.status for p in o.parts] == ["ok", "ok"]
+        assert trace.is_file() and trace.stat().st_size > 0
+    finally:
+        trace.unlink(missing_ok=True)
+
+
 def test_csharp_build_failure(day3, capsys):
     o = go(day3, "csharp-broken")
     assert o.exit_code == 2

@@ -10,6 +10,7 @@ __pycache__/
 # dotnet
 bin/
 obj/
+*.nettrace
 
 # local tooling
 .superpowers/

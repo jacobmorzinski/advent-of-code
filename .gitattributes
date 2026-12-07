@@ -1,0 +1,2 @@
+# keep this fixture's CRLF line endings byte-for-byte on every OS
+tests/fixtures/solutions/2099/day_03/input.txt -text

@@ -1,0 +1,24 @@
+# C# language recipe for the `aoc` runner (.NET 10 file-based apps).
+# Variables from the runner: SRC (version folder), INPUT (input file), ARGS (--test/--debug/--slow).
+version: '3'
+
+silent: true
+
+tasks:
+  build:
+    desc: Compile the solution (and the harness it references)
+    cmds:
+      - dotnet build "{{.SRC}}/solution.cs" -v quiet -nologo
+
+  run:
+    desc: Run a C# solution that's already built
+    cmds:
+      - dotnet run --no-build "{{.SRC}}/solution.cs" -- --input "{{.INPUT}}" {{.ARGS}}
+
+  profile:
+    desc: Run a C# solution under dotnet-trace
+    preconditions:
+      - sh: command -v dotnet-trace
+        msg: 'dotnet-trace is not installed (dotnet tool install --global dotnet-trace)'
+    cmds:
+      - dotnet-trace collect -- dotnet run --no-build "{{.SRC}}/solution.cs" -- --input "{{.INPUT}}" {{.ARGS}}

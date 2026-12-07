@@ -1,0 +1,23 @@
+# Python language recipe for the `aoc` runner.
+# Variables from the runner: SRC (version folder), INPUT (input file), ARGS (--test/--debug/--slow).
+version: '3'
+
+silent: true
+
+vars:
+  REPO: '{{.TASKFILE_DIR}}/../..'
+
+tasks:
+  build:
+    desc: Nothing to build for Python
+    cmds: []
+
+  run:
+    desc: Run a Python solution
+    cmds:
+      - uv run -q --project "{{.REPO}}" python "{{.SRC}}/solution.py" --input "{{.INPUT}}" {{.ARGS}}
+
+  profile:
+    desc: Run a Python solution under cProfile
+    cmds:
+      - uv run -q --project "{{.REPO}}" python -m cProfile -s tottime "{{.SRC}}/solution.py" --input "{{.INPUT}}" {{.ARGS}}

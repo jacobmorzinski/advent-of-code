@@ -1,0 +1,40 @@
+# Menu for the multi-language Advent of Code tooling.
+# Pass arguments after `--`, e.g.  task run -- 3 --year 2016 --lang python
+version: '3'
+
+silent: true
+
+tasks:
+  default:
+    cmds:
+      - task --list
+
+  run:
+    desc: Run a day (default version, or --lang L / --version V / --all)
+    cmds:
+      - uv run -q aoc run {{.CLI_ARGS}}
+
+  all:
+    desc: Run every version of a day and compare
+    cmds:
+      - uv run -q aoc run --all {{.CLI_ARGS}}
+
+  start:
+    desc: Start a day, or add a language version to it (--lang L, --as NAME)
+    cmds:
+      - uv run -q aoc start {{.CLI_ARGS}}
+
+  list:
+    desc: List days and their versions for a year
+    cmds:
+      - uv run -q aoc list {{.CLI_ARGS}}
+
+  validate:
+    desc: Run every day's default version for a year (e.g. task validate -- 2016)
+    cmds:
+      - uv run -q aoc validate {{.CLI_ARGS}}
+
+  test:
+    desc: Run the tooling's own tests
+    cmds:
+      - uv run -q pytest {{.CLI_ARGS}}

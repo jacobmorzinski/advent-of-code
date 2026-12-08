@@ -21,6 +21,8 @@ Install these once, then run `uv sync` in the repo.
 | [Task](https://taskfile.dev) | `winget install Task.Task` | `brew install go-task` | your package manager, or taskfile.dev/installation |
 | [.NET 10 SDK](https://dotnet.microsoft.com/download) (for C#) | `winget install Microsoft.DotNet.SDK.10` | `brew install dotnet` | your package manager |
 
+To install dotnet-trace: `dotnet tool install --global dotnet-trace`
+
 > Verified on Windows. macOS and Linux use the same commands and are written to
 > work, but haven't been tested yet.
 

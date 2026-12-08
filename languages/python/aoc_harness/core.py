@@ -14,6 +14,7 @@ import sys
 import traceback
 from pathlib import Path
 from time import perf_counter
+from typing import Any
 
 _SKIPPED = object()
 _NOT_WRITTEN = object()
@@ -30,7 +31,7 @@ class Solution:
     def lines(self) -> list[str]:
         return self.input.split("\n")
 
-    def debug(self, *objects) -> None:
+    def debug(self, *objects: Any) -> None:
         if self.is_debugging:
             print(*objects)
 
